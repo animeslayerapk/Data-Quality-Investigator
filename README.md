@@ -20,3 +20,8 @@ A focused data-quality investigation prototype for CSV/Excel files. It profiles 
 Rule violations are signals for review, not proof of a defect. Validate business rules for your own domain before relying on outputs. Uploaded data is processed by the app session; do not upload confidential data to an untrusted deployment.
 
 Student: Saad | Roll number: MSDS26018
+
+## Verification
+Run `python -m compileall -q .` and `pytest -q` to check Python syntax and the included dataset-quality smoke tests. GitHub Actions runs these checks automatically on pushes and pull requests.
+
+For legacy `.xls` workbooks, the `xlrd` dependency is included; `.xlsx` files use `openpyxl`.
