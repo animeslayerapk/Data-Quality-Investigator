@@ -26,7 +26,13 @@ def demo_data():
 st.sidebar.header("Dataset")
 upload=st.sidebar.file_uploader("Upload CSV or Excel", type=["csv","xlsx","xls"])
 if upload:
-    df=load_data(upload.getvalue(), upload.name)
+    try:
+        df=load_data(upload.getvalue(), upload.name)
+    except Exception as exc:
+        st.error("We couldn't read this file. Please check that it is a valid, non-empty CSV or Excel file and try again.")
+        with st.expander("Technical details"):
+            st.code(f"{type(exc).__name__}: {exc}")
+        st.stop()
 else:
     df=demo_data()
     st.sidebar.info("Demo orders loaded. Upload your own file to investigate it.")
