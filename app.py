@@ -62,12 +62,31 @@ with t1:
 with t2:
     st.subheader("Configure checks")
     all_cols=list(df.columns)
-    id_col=st.selectbox("Identifier column (optional)",["(skip)"]+all_cols)
-    qty_col=st.selectbox("Quantity column (optional)",["(skip)"]+num_cols)
-    price_col=st.selectbox("Unit price column (optional)",["(skip)"]+num_cols)
-    total_col=st.selectbox("Line total column (optional)",["(skip)"]+num_cols)
-    date_col=st.selectbox("Order date column (optional)",["(skip)"]+all_cols)
-    delivery_col=st.selectbox("Delivery date column (optional)",["(skip)"]+all_cols)
+
+    def suggested_index(options, preferred_names):
+        """Choose a sensible default by column name; users can always override it."""
+        normalized = {str(col).strip().lower().replace(" ", "_"): i + 1 for i, col in enumerate(options)}
+        for preferred in preferred_names:
+            if preferred in normalized:
+                return normalized[preferred]
+        for i, col in enumerate(options, start=1):
+            name = str(col).strip().lower().replace(" ", "_")
+            if any(token in name for token in preferred_names):
+                return i
+        return 0
+
+    id_col=st.selectbox("Identifier column (optional)",["(skip)"]+all_cols,
+                        index=suggested_index(all_cols,["order_id","customer_id","identifier","record_id","id","uuid"]))
+    qty_col=st.selectbox("Quantity column (optional)",["(skip)"]+num_cols,
+                         index=suggested_index(num_cols,["quantity","qty","units"]))
+    price_col=st.selectbox("Unit price column (optional)",["(skip)"]+num_cols,
+                           index=suggested_index(num_cols,["unit_price","price","unit_cost","cost"]))
+    total_col=st.selectbox("Line total column (optional)",["(skip)"]+num_cols,
+                           index=suggested_index(num_cols,["line_total","total","amount","revenue"]))
+    date_col=st.selectbox("Order date column (optional)",["(skip)"]+all_cols,
+                          index=suggested_index(all_cols,["order_date","purchase_date","created_at","date"]))
+    delivery_col=st.selectbox("Delivery date column (optional)",["(skip)"]+all_cols,
+                              index=suggested_index(all_cols,["delivery_date","delivered_at","ship_date","shipping_date"]))
     tolerance=st.number_input("Total mismatch tolerance", min_value=0.0, value=0.05, step=0.01)
     checks=[]
     if id_col!="(skip)":
